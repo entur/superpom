@@ -60,9 +60,9 @@ too: adopting a new major means their local and CI JDKs must meet it, unless the
 `<java.version>`, which does override it cleanly and is the escape hatch to tell them about.
 
 **Two JDKs need bumping, not one.** `java-version` in the `maven-package` job of
-`.github/workflows/push.yml`, *and* the `java_version` input to `publish-release`, which
-defaults to 21 in `entur/gha-maven-central`. Miss the second and the build goes green, then the
-release dies at the enforcer during `./mvnw -Ppublication deploy`.
+`.github/workflows/push.yml`, *and* the `java_version` input in `.github/workflows/release.yml`,
+which defaults to 21 in `entur/gha-maven-central`. Miss the second and the build goes green, then
+the release dies at the enforcer during `./mvnw -Ppublication deploy`.
 
 **Never test a Java bump with `-Djava.version=N`.** The name collides with the JVM's own
 `java.version` system property, so `-D` sets the enforcer's requirement *and* the detected JDK
@@ -71,19 +71,19 @@ hardcoded to `[25,26)`, `-Djava.version=99` reports "Detected JDK ... is version
 property in a scratch copy of the POM instead. Relatedly, `help:evaluate` reports the JVM's
 value here, not the POM's.
 
-**The released version is computed, not read from the POM.** A push to `master` runs
-`entur/gha-maven-central` with `next_version: 'minor'`, which takes the POM's current version
-and increments the *minor*, zeroing the patch. There is no manual release step. Hand-setting
-`7.0.0-SNAPSHOT` therefore does not ship 7.0.0, it ships **7.1.0**; history confirms it, since
-`6.0.0-SNAPSHOT` went out as `6.1.0` and Central has no 6.0.0 at all. To ship an exact version,
-pass it for that run as `next_version: '7.0.0'`.
+**Releases are manual, and the version is computed.** Pushes only build. A person runs
+`release.yml` (Actions > Release to Maven Central) on `master` or `6.x` and picks `patch`,
+`minor` (default) or `major`. `entur/gha-maven-central` applies that increment to the POM's
+version, so do not set the version by hand: `7.0.0-SNAPSHOT` with `minor` ships **7.1.0**, not
+7.0.0. The `tag-release` job tags the release, because `skipTag` is `true` (JReleaser cannot push
+tags over the deploy key's SSH remote). See README.md.
 
 Commits containing `[skip ci]` are suppressed by GitHub's own native skip handling, not by the
 `if:` guard in `push.yml`, which only matches the substring `ci skip`.
 
-**`5.x` is a live maintenance line** for consumers still on Spring Boot 3.5 / Java 17, tracked
-by Renovate and pinned to Spring Boot `<4.0.0` in `renovate.json`. Consumer-facing fixes may
-need backporting. (`1.x` exists but has been dormant since 2023.)
+**`6.x` is the maintenance line** for consumers on Spring Boot 4.0 (asag, dumuzid, kingu, kishar,
+papsukkal) and has its own `release.yml`. `5.x` (Spring Boot 3.5) and `v4` only build and no
+longer release; `1.x` has been dormant since 2023. Dependabot only updates `master`.
 
 **`dependencycheck-suppression.xml` is not in this repo.** The OWASP config names it as a
 relative path, so it resolves in each child project. Adding it here will not apply downstream.
@@ -113,12 +113,12 @@ imported `libraries-bom`; its *nested BOM imports* lose to it. Overlapping artif
 two disagree went from 1 to 36 when the parent moved to Spring Boot 4.1.
 
 **Two publish targets coexist.** `distributionManagement` points at `entur2.jfrog.io`
-Artifactory and `push.yml` exports `JFROG_*`, while the actual release path goes to Maven
-Central through JReleaser. Know which one you are touching.
+Artifactory, while the actual release path goes to Maven Central through JReleaser
+(`release.yml`). Know which one you are touching.
 
 ## Other
 
 - Profile `publication` attaches sources and javadoc JARs and deploys to
   `target/staging-deploy` for JReleaser.
-- Dependency updates come from Renovate (`renovate.json`), which auto-merges Spring Boot
-  parent patch/pin/digest bumps.
+- Dependency updates come from Dependabot (`.github/dependabot.yml`). Freyja assesses and
+  merges them (entur/ror-tasks#46).
