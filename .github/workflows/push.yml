@@ -1,4 +1,4 @@
-name: Build and push
+name: Build
 on:
   push:
     branches:
@@ -41,13 +41,3 @@ jobs:
 
       - name: Run maven build
         run: mvn package -s .github/workflows/settings.xml
-  publish-release:
-    needs: [maven-package]
-    if: github.repository_owner == 'entur' && github.event_name == 'push'
-    name: Publish release to maven central
-    uses: entur/gha-maven-central/.github/workflows/maven-publish.yml@v1.4.0
-    secrets: inherit
-    with:
-      push_to_repo: true
-      snapshot: false
-      next_version: 'minor'
