@@ -7,7 +7,7 @@ on:
       next_version:
         description: "Increment to apply to the version in pom.xml"
         required: true
-        default: minor
+        default: patch
         type: choice
         options: [patch, minor, major]
 

@@ -72,8 +72,8 @@ property in a scratch copy of the POM instead. Relatedly, `help:evaluate` report
 value here, not the POM's.
 
 **Releases are manual, and the version is computed.** Pushes only build. A person runs
-`release.yml` (Actions > Release to Maven Central) on `master` or `6.x` and picks `patch`,
-`minor` (default) or `major`. `entur/gha-maven-central` applies that increment to the POM's
+`release.yml` (Actions > Release to Maven Central) on `master` or `6.x` and picks `patch`
+(default), `minor` or `major`. `entur/gha-maven-central` applies that increment to the POM's
 version, so do not set the version by hand: `7.0.0-SNAPSHOT` with `minor` ships **7.1.0**, not
 7.0.0. The `tag-release` job tags the release, because `skipTag` is `true` (JReleaser cannot push
 tags over the deploy key's SSH remote). See README.md.
