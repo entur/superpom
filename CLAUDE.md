@@ -44,8 +44,8 @@ mvn dependency-check:check
 
 ## Release Process
 
-Releases are automated via GitHub Actions (`push.yml`). On push to `master`, the CI builds and then publishes to Maven Central using the reusable `entur/gha-maven-central` workflow with `next_version: 'minor'`. Version bumps in commit messages contain `[skip ci]` / `ci skip` to avoid recursive builds.
+Pushes to `6.x` only build. To release, run `release.yml` (Actions > Release to Maven Central), choose `6.x` in **Use workflow from**, and pick `patch` (default), `minor` or `major`. The `tag-release` job tags the release, because `skipTag` is `true`.
 
 ## Dependency Updates
 
-Managed by Renovate (`renovate.json`). Spring Boot starter patch/digest updates are auto-merged.
+Dependabot runs on `master` only. Update this branch by hand.
